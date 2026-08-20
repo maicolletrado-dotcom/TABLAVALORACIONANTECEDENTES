@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de valoración de antecedentes · Docente de aula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#11201B;
+  --paper:#E7EBE5;
+  --card:#FCFCFA;
+  --line:#C9D1C8;
+  --line-soft:#DDE3DA;
+  --merito:#0F6E56;
+  --merito-soft:#D9E8E1;
+  --tope:#9A6410;
+  --tope-soft:#F6E7CC;
+  --muted:#5F6C64;
+  --shadow:0 1px 0 #D5DBD2;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 16px/1.6 "IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 72px}
+
+header.masthead{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:32px}
+.eyebrow{
+  font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--merito);
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;
+}
+.eyebrow span:not(:last-child)::after{content:" ·";margin-left:10px;color:var(--line)}
+h1{
+  font:700 clamp(30px,5vw,46px)/1.02 "Bricolage Grotesque","IBM Plex Sans",sans-serif;
+  letter-spacing:-.025em;margin:0 0 10px;max-width:16ch;
+}
+.dek{margin:0;color:var(--muted);max-width:62ch;font-size:15px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+
+.factor{
+  background:var(--card);border:1px solid var(--line-soft);border-radius:2px;
+  padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow);
+}
+.fhead{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.idx{
+  font:500 12px/1 "IBM Plex Mono",monospace;color:var(--merito);
+  border:1px solid var(--merito-soft);background:var(--merito-soft);
+  padding:5px 7px;border-radius:2px;flex:none;
+}
+.fhead h2{
+  font:600 17px/1.25 "IBM Plex Sans",sans-serif;margin:0;flex:1;letter-spacing:-.01em;
+}
+.tally{font:500 14px/1 "IBM Plex Mono",monospace;white-space:nowrap;flex:none}
+.tally b{font-weight:500;font-size:18px}
+.tally i{font-style:normal;color:var(--muted)}
+.hint{margin:2px 0 14px 44px;color:var(--muted);font-size:13.5px;max-width:64ch}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin-left:44px}
+
+label.field{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+label.field .pts{
+  font:400 12px/1 "IBM Plex Mono",monospace;color:var(--merito);
+  background:var(--merito-soft);padding:3px 5px;border-radius:2px;margin-left:4px;white-space:nowrap;
+}
+input[type=number],select{
+  width:100%;margin-top:7px;height:38px;padding:0 10px;
+  font:500 15px/1 "IBM Plex Mono",monospace;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:2px;
+}
+select{font-family:"IBM Plex Sans",sans-serif;font-size:14px}
+input[type=number]:hover,select:hover{border-color:var(--muted)}
+input[type=number]:focus-visible,select:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{
+  outline:2px solid var(--merito);outline-offset:2px;
+}
+label.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45;cursor:pointer}
+label.check input{margin:3px 0 0;width:17px;height:17px;accent-color:var(--merito);flex:none}
+
+.panel{position:sticky;top:24px}
+.scorecard{
+  background:var(--ink);color:#EEF2EC;border-radius:2px;padding:22px 22px 18px;
+}
+.scorelabel{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#93A79B}
+.total{
+  font:500 clamp(46px,9vw,60px)/1 "IBM Plex Mono",monospace;
+  letter-spacing:-.03em;margin:8px 0 0;
+}
+.total small{font-size:20px;color:#93A79B;letter-spacing:0}
+
+.meter{display:flex;gap:2px;margin:20px 0 8px;height:34px}
+.seg{background:#243731;border-radius:1px;position:relative;overflow:hidden;min-width:4px}
+.seg .fill{position:absolute;inset:0 auto 0 0;width:0;background:#4FB894;transition:width .22s ease}
+.seg.full .fill{background:#7FD8B7}
+.meterkey{display:flex;gap:2px}
+.meterkey span{
+  font:400 10px/1.4 "IBM Plex Mono",monospace;color:#93A79B;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+.breakdown{background:var(--card);border:1px solid var(--line-soft);border-top:0;padding:6px 0;box-shadow:var(--shadow)}
+.brow{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13.5px}
+.brow + .brow{border-top:1px solid var(--line-soft)}
+.brow .nm{flex:1;color:var(--muted)}
+.brow .vl{font:500 14px/1 "IBM Plex Mono",monospace}
+.brow .vl i{font-style:normal;color:var(--muted);font-size:12px}
+.brow.at-cap .vl{color:var(--tope)}
+.subtotals{display:flex;border:1px solid var(--line-soft);border-top:0;background:var(--card);box-shadow:var(--shadow)}
+.subtotals div{flex:1;padding:12px 16px;font-size:12.5px;color:var(--muted)}
+.subtotals div + div{border-left:1px solid var(--line-soft)}
+.subtotals b{display:block;font:500 22px/1.2 "IBM Plex Mono",monospace;color:var(--ink);margin-top:2px}
+
+.notice{
+  margin-top:14px;padding:12px 14px;background:var(--tope-soft);
+  border-left:3px solid var(--tope);color:#4A3208;font-size:13px;line-height:1.5;
+}
+.notice p{margin:0 0 6px}
+.notice p:last-child{margin:0}
+
+.actions{display:flex;gap:8px;margin-top:14px}
+button{
+  flex:1;height:38px;padding:0 12px;cursor:pointer;
+  font:500 13.5px/1 "IBM Plex Sans",sans-serif;color:var(--ink);
+  background:transparent;border:1px solid var(--ink);border-radius:2px;
+}
+button:hover{background:var(--ink);color:var(--paper)}
+.saved{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
+
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:24px}
+footer h3{font:600 15px/1.3 "IBM Plex Sans",sans-serif;margin:0 0 8px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+footer p,footer li{font-size:13.5px;color:var(--muted);line-height:1.6}
+footer ul{margin:0;padding-left:18px}
+footer li{margin-bottom:6px}
+footer .flag{border-left:3px solid var(--merito);padding-left:14px}
+footer .flag p{color:var(--ink)}
+.small{font-size:12px;color:var(--muted);margin-top:28px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .panel{position:static;order:-1}
+  .hint,.fields{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff}
+  .actions,.saved{display:none}
+  .panel{position:static}
+  .factor,.scorecard{break-inside:avoid}
+  .scorecard{background:#fff;color:#000;border:2px solid #000}
+  .scorelabel,.total small,.meterkey span{color:#444}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow"><span>CNSC</span><span>Proyecto de anexo técnico</span><span>Agosto de 2026</span></div>
+  <h1>Valoración de antecedentes</h1>
+  <p class="dek">Docente de aula. Calcula los 100 puntos de la prueba según la tabla del numeral 5.1.4 y las reglas de tope y de experiencia de los numerales 5.1.6 a 5.1.16. Todo se calcula en tu navegador; nada se envía a ningún servidor.</p>
+</header>
+
+<div class="layout">
+
+<main>
+
+  <section class="factor">
+    <div class="fhead"><span class="idx">1</span><h2>Educación formal mínima</h2>
+      <span class="tally"><b id="f1">5</b><i>/5</i></span></div>
+    <p class="hint">El título exigido en la OPEC para el empleo, según la Resolución 3842 de 2022.</p>
+    <div class="fields">
+      <label class="check"><input type="checkbox" id="reqmin" checked> Acredito el título de requisito mínimo</label>
+    </div>
+  </section>
+
+  <section class="factor">
+    <div class="fhead"><span class="idx">2</span><h2>Educación adicional en ciencias de la educación</h2>
+      <span class="tally"><b id="f2">0</b><i>/25</i></span></div>
+    <p class="hint">Solo títulos adicionales al requisito mínimo. Se acumulan entre sí hasta 25 puntos.</p>
+    <div class="fields">
+      <label class="field">Licenciatura adicional <span class="pts">6</span>
+        <input type="number" id="a1" min="0" max="9" step="1" value="0"></label>
+      <label class="field">Especialización <span class="pts">14</span>
+        <input type="number" id="a2" min="0" max="9" step="1" value="0"></label>
+      <label class="field">Maestría <span class="pts">18</span>
+        <input type="number" id="a3" min="0" max="9" step="1" value="0"></label>
+      <label class="field">Doctorado <span class="pts">25</span>
+        <input type="number" id="a4" min="0" max="9" step="1" value="0"></label>
+    </div>
+  </section>
+
+  <section class="factor">
+    <div class="fhead"><span class="idx">3</span><h2>Educación adicional en otras áreas</h2>
+      <span class="tally"><b id="f3">0</b><i>/5</i></span></div>
+    <p class="hint">Formación por fuera de las ciencias de la educación, también adicional al requisito mínimo.</p>
+    <div class="fields">
+      <label class="field">Profesional no licenciado <span class="pts">1</span>
+        <input type="number" id="b1" min="0" max="9" step="1" value="0"></label>
+      <label class="field">Especialización <span class="pts">2</span>
+        <input type="number" id="b2" min="0" max="9" step="1" value="0"></label>
+      <label class="field">Maestría <span class="pts">4</span>
+        <input type="number" id="b3" min="0" max="9" step="1" value="0"></label>
+      <label class="field">Doctorado <span class="pts">5</span>
+        <input type="number" id="b4" min="0" max="9" step="1" value="0"></label>
+    </div>
+  </section>
+
+  <section class="factor">
+    <div class="fhead"><span class="idx">4</span><h2>Saber Pro y otros criterios</h2>
+      <span class="tally"><b id="f4">0</b><i>/10</i></span></div>
+    <p class="hint">Los quintiles 1 a 3 no generan puntuación. La segunda lengua exige nivel B2 o superior en alemán, francés, inglés, italiano, mandarín, japonés, portugués o ruso (Resolución 018035 de 2021).</p>
+    <div class="fields">
+      <label class="field">Resultado Saber Pro
+        <select id="sp">
+          <option value="0">Quintil 1 a 3 — sin puntaje</option>
+          <option value="5">Quintil 4 o percentil 61 a 80 — 5 puntos</option>
+          <option value="7">Quintil 5 o percentil 81 a 100 — 7 puntos</option>
+        </select></label>
+      <label class="check" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="b2l"> Segunda lengua B2 o superior <span class="pts">5</span></label>
+    </div>
+  </section>
+
+  <section class="factor">
+    <div class="fhead"><span class="idx">5</span><h2>Formación continua</h2>
+      <span class="tally"><b id="f5">0</b><i>/5</i></span></div>
+    <p class="hint">Cursos de más de 100 horas o 4 créditos, realizados dentro de los últimos cinco años, en pedagogía, didáctica, gestión educativa, liderazgo escolar, administración educativa o planeación institucional. Un punto cada uno, máximo cinco.</p>
+    <div class="fields">
+      <label class="field">Cursos que cumplen las condiciones <span class="pts">1 c/u</span>
+        <input type="number" id="cur" min="0" max="30" step="1" value="0"></label>
+    </div>
+  </section>
+
+  <section class="factor">
+    <div class="fhead"><span class="idx">6</span><h2>Experiencia</h2>
+      <span class="tally"><b id="f6">0</b><i>/50</i></span></div>
+    <p class="hint">Escribe años, con decimales si hace falta. Un mismo periodo va a un solo criterio: no hay doble contabilización. Si la jornada certificada es menor a ocho horas diarias, convierte primero sumando horas y dividiendo entre ocho.</p>
+    <div class="fields">
+      <label class="field">En la entidad territorial certificada ofertante, últimos 5 años <span class="pts">5/año · máx 25</span>
+        <input type="number" id="e1" min="0" max="60" step="0.1" value="0"></label>
+      <label class="field">Misma experiencia fuera de esa jurisdicción o anterior a esos 5 años <span class="pts">4/año · máx 20</span>
+        <input type="number" id="e2" min="0" max="60" step="0.1" value="0"></label>
+      <label class="field">Docente de tiempo completo <span class="pts">2/año · máx 10</span>
+        <input type="number" id="e3" min="0" max="60" step="0.1" value="0"></label>
+      <label class="field">Administración de personal, finanzas o planeación en el sector educativo <span class="pts">1/año · máx 5</span>
+        <input type="number" id="e4" min="0" max="60" step="0.1" value="0"></label>
+    </div>
+  </section>
+
+</main>
+
+<aside class="panel">
+  <div class="scorecard">
+    <div class="scorelabel">Puntaje de la prueba</div>
+    <p class="total" id="total" aria-live="polite">5<small>/100</small></p>
+    <div class="meter" id="meter" role="img" aria-label="Distribución del puntaje por factor sobre un total de 100">
+      <div class="seg" style="flex:5"  title="Factor 1 · máx 5"><div class="fill"></div></div>
+      <div class="seg" style="flex:25" title="Factor 2 · máx 25"><div class="fill"></div></div>
+      <div class="seg" style="flex:5"  title="Factor 3 · máx 5"><div class="fill"></div></div>
+      <div class="seg" style="flex:10" title="Factor 4 · máx 10"><div class="fill"></div></div>
+      <div class="seg" style="flex:5"  title="Factor 5 · máx 5"><div class="fill"></div></div>
+      <div class="seg" style="flex:50" title="Factor 6 · máx 50"><div class="fill"></div></div>
+    </div>
+    <div class="meterkey">
+      <span style="flex:5">1</span><span style="flex:25">2</span><span style="flex:5">3</span>
+      <span style="flex:10">4</span><span style="flex:5">5</span><span style="flex:50">6 · experiencia</span>
+    </div>
+  </div>
+
+  <div class="breakdown">
+    <div class="brow" id="r1"><span class="nm">Formal mínima</span><span class="vl"><span>5</span><i>/5</i></span></div>
+    <div class="brow" id="r2"><span class="nm">Ciencias de la educación</span><span class="vl"><span>0</span><i>/25</i></span></div>
+    <div class="brow" id="r3"><span class="nm">Otras áreas</span><span class="vl"><span>0</span><i>/5</i></span></div>
+    <div class="brow" id="r4"><span class="nm">Saber Pro y otros</span><span class="vl"><span>0</span><i>/10</i></span></div>
+    <div class="brow" id="r5"><span class="nm">Formación continua</span><span class="vl"><span>0</span><i>/5</i></span></div>
+    <div class="brow" id="r6"><span class="nm">Experiencia</span><span class="vl"><span>0</span><i>/50</i></span></div>
+  </div>
+
+  <div class="subtotals">
+    <div>Educación<b id="sub1">5</b></div>
+    <div>Experiencia<b id="sub2">0</b></div>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="actions">
+    <button type="button" id="reset">Empezar de nuevo</button>
+    <button type="button" id="print">Guardar en PDF</button>
+  </div>
+  <p class="saved" id="saved">Los datos quedan guardados en este navegador</p>
+</aside>
+
+</div>
+
+<footer>
+  <div class="cols">
+    <div>
+      <h3>Reglas que conviene tener presentes</h3>
+      <ul>
+        <li>El excedente de un factor no se traslada a otro ni suma al total: cada tope es un techo cerrado (5.1.6).</li>
+        <li>La experiencia simultánea o traslapada se cuenta una sola vez (5.1.7).</li>
+        <li>Jornada menor a ocho horas diarias: suma las horas y divide entre ocho (5.1.8). Con jornadas simultáneas que sumen ocho o más, el tope semanal es 48 horas (5.1.9).</li>
+        <li>El criterio territorial cubre solo los últimos cinco años contados desde el último día de inscripciones; lo anterior pasa al criterio general (5.1.10).</li>
+        <li>Un periodo que ocurrió parte dentro y parte fuera de la jurisdicción se fracciona en proporción al tiempo en cada una (5.1.15).</li>
+        <li>El criterio territorial es clasificatorio: no habilita, no excluye y no reemplaza la prueba eliminatoria de aptitudes y competencias básicas (5.1.12).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Qué no calcula esta herramienta</h3>
+      <p>El resultado de la valoración de antecedentes se pondera después dentro del puntaje final, con el peso que fije el Acuerdo del proceso de selección. El anexo solo precisa el de la entrevista, que pesa 10%. Tampoco entra aquí la prueba de aptitudes y competencias básicas, que es eliminatoria y exige mínimo 60.00 puntos para docentes.</p>
+      <div class="flag" style="margin-top:18px">
+        <h3>Una inconsistencia del proyecto</h3>
+        <p>En la tabla de docente de aula, los dos primeros criterios del factor 6 dicen «experiencia en cargos de directivo docente», con el mismo texto de las tablas de rector y coordinador. Aplicado a la letra, un docente sin trayectoria directiva quedaría limitado a 10 de 50 puntos en el factor de mayor peso. Esta calculadora asume la lectura coherente con el numeral 5.1.11, que habla de experiencia docente o directiva docente según el empleo. Vale la pena presentarlo como observación al proyecto.</p>
+      </div>
+    </div>
+  </div>
+  <p class="small">Herramienta de apoyo personal. No sustituye el Acuerdo del proceso de selección, el anexo técnico ni las decisiones de la CNSC o del operador.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var ids=['reqmin','a1','a2','a3','a4','b1','b2','b3','b4','sp','b2l','cur','e1','e2','e3','e4'];
+  var KEY='vda-docente-aula-v1';
+  var el=function(id){return document.getElementById(id)};
+  var num=function(id){var n=parseFloat(el(id).value);return (isNaN(n)||n<0)?0:n};
+  var cap=function(x,m){return Math.min(x,m)};
+  var round=function(x){return Math.round(x*100)/100};
+
+  var caps=[5,25,5,10,5,50];
+
+  function calc(){
+    var raw2=num('a1')*6+num('a2')*14+num('a3')*18+num('a4')*25;
+    var raw3=num('b1')*1+num('b2')*2+num('b3')*4+num('b4')*5;
+    var raw4=parseFloat(el('sp').value)+(el('b2l').checked?5:0);
+    var raw5=num('cur');
+    var t=cap(num('e1')*5,25), g=cap(num('e2')*4,20), d=cap(num('e3')*2,10), a=cap(num('e4'),5);
+
+    var f=[
+      el('reqmin').checked?5:0,
+      cap(raw2,25),
+      cap(raw3,5),
+      cap(raw4,10),
+      cap(raw5,5),
+      cap(t+g+d+a,50)
+    ];
+
+    var edu=f[0]+f[1]+f[2]+f[3]+f[4];
+    var total=edu+f[5];
+
+    for(var i=0;i<6;i++){
+      el('f'+(i+1)).textContent=round(f[i]);
+      var row=el('r'+(i+1));
+      row.querySelector('.vl span').textContent=round(f[i]);
+      row.classList.toggle('at-cap',f[i]>=caps[i]&&f[i]>0);
+      var seg=el('meter').children[i];
+      seg.querySelector('.fill').style.width=(f[i]/caps[i]*100)+'%';
+      seg.classList.toggle('full',f[i]>=caps[i]);
+    }
+    el('total').innerHTML=round(total)+'<small>/100</small>';
+    el('sub1').textContent=round(edu);
+    el('sub2').textContent=round(f[5]);
+
+    var msgs=[];
+    if(raw2>25) msgs.push('Tus títulos en ciencias de la educación suman '+round(raw2)+' puntos, pero el factor 2 cierra en 25. El excedente no pasa a otro factor.');
+    if(raw3>5) msgs.push('El factor 3 cierra en 5 puntos; sumaste '+round(raw3)+'.');
+    if(raw4>10) msgs.push('Saber Pro más segunda lengua suman '+round(raw4)+', y el factor 4 cierra en 10.');
+    if(raw5>5) msgs.push('Solo se cuentan cinco cursos de formación continua.');
+    if(num('e1')>5) msgs.push('El criterio territorial reconoce máximo cinco años. Pasa los años restantes al segundo campo de experiencia.');
+    if(t+g+d+a>50) msgs.push('Tu experiencia da '+round(t+g+d+a)+' puntos y el factor 6 cierra en 50.');
+
+    var n=el('notice');
+    if(msgs.length){
+      n.hidden=false;
+      n.innerHTML=msgs.map(function(m){return '<p>'+m+'</p>'}).join('');
+    } else { n.hidden=true; n.innerHTML=''; }
+
+    save();
+  }
+
+  function save(){
+    try{
+      var s={};
+      ids.forEach(function(id){var e=el(id);s[id]=e.type==='checkbox'?e.checked:e.value});
+      localStorage.setItem(KEY,JSON.stringify(s));
+    }catch(err){ el('saved').textContent='Este navegador no permite guardar los datos'; }
+  }
+
+  function load(){
+    try{
+      var s=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(!s) return;
+      ids.forEach(function(id){
+        if(!(id in s)) return;
+        var e=el(id);
+        if(e.type==='checkbox'){e.checked=!!s[id]}else{e.value=s[id]}
+      });
+    }catch(err){}
+  }
+
+  ids.forEach(function(id){
+    var e=el(id);
+    e.addEventListener('input',calc);
+    e.addEventListener('change',calc);
+  });
+
+  el('reset').addEventListener('click',function(){
+    ids.forEach(function(id){
+      var e=el(id);
+      if(e.type==='checkbox'){e.checked=(id==='reqmin')}
+      else if(e.tagName==='SELECT'){e.selectedIndex=0}
+      else{e.value='0'}
+    });
+    calc();
+  });
+  el('print').addEventListener('click',function(){window.print()});
+
+  load();
+  calc();
+})();
+</script>
+</body>
+</html>
